@@ -99,6 +99,11 @@ h2{font-size:1rem;font-weight:600;margin:20px 0 8px;opacity:.95}
 #iab span{flex:1}
 #pv{position:sticky;top:8px;z-index:5;margin:8px auto 0;width:max-content;max-width:100%;padding:8px 18px;border-radius:999px;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);cursor:pointer;font-size:.92rem}
 #pv[hidden]{display:none}
+#snd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sw{position:relative;display:block;width:50px;height:28px;border-radius:14px;background:rgba(255,255,255,.25);transition:background .25s;flex:none;direction:ltr}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s}
+#snd[aria-checked=true] .sw{background:linear-gradient(135deg,#34d399,#0ea5e9)}
+#snd[aria-checked=true] .sw:after{transform:translateX(22px)}
 #ov{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.45);z-index:10}
 #menu{position:fixed;top:0;bottom:0;right:0;width:min(82vw,310px);z-index:20;overflow:auto;background:rgba(14,28,52,.97);padding:calc(18px + env(safe-area-inset-top)) 16px 18px;display:flex;flex-direction:column;gap:8px}
 html[dir=ltr] #menu{right:auto;left:0}
@@ -206,8 +211,7 @@ html[dir=ltr] #menu{right:auto;left:0}
   <div id="langs"></div>
   <button id="unit"></button>
   <button id="mdl"></button>
-  <button id="snd"></button>
-  <button id="tst"></button>
+  <button id="snd" role="switch" aria-checked="true"><span data-i="snd"></span><i class="sw"></i></button>
   <button id="addm" data-i="add"></button>
   <button id="ref" data-i="ref"></button>
   <h2 data-i="favs"></h2>
@@ -459,7 +463,7 @@ function render(d,name,aqi,qk,note){
   if(inf.village)rows.push(t("vil")+": "+inf.village);if(inf.district)rows.push(t("dis")+": "+inf.district);if(inf.province)rows.push(t("prov")+": "+inf.province);
   if(S.cur)rows.push("GPS: "+L(Number(S.cur.lat).toFixed(4)+", "+Number(S.cur.lon).toFixed(4)));
   $("loc2").textContent="";rows.forEach(function(x){var e=document.createElement("div");e.textContent=x;$("loc2").appendChild(e)});
-  var sk=c.weather_code+"|"+(c.wind_speed_10m>25?1:0);if(sk!==SND.key){SND.key=sk;sStart(c.weather_code,c.wind_speed_10m)}$("fav").textContent=S.favs.some(function(f){return f.name===name})?"★":"☆";
+  S.dust0=(A.pm10>=150&&c.wind_speed_10m>=12)?1:0;var sk=c.weather_code+"|"+(c.wind_speed_10m>25?1:0)+"|"+S.dust0;if(sk!==SND.key){SND.key=sk;sStart(c.weather_code,c.wind_speed_10m,S.dust0)}$("fav").textContent=S.favs.some(function(f){return f.name===name})?"★":"☆";
   $("ico").innerHTML=WI(w[0],130);set("temp",D(c.temperature_2m));set("desc",t(w[1]));
   set("hl",t("high")+" "+D(dl.temperature_2m_max[0])+"  ·  "+t("low")+" "+D(dl.temperature_2m_min[0]));
   set("note",note&&note.k?t(note.k):note&&note.off?t("offline")+note.off:t("updated")+h12(c.time.slice(11,16))+" · "+(S.model==="ecmwf_ifs025"?"ECMWF":"Auto"));
@@ -539,7 +543,7 @@ function previewDay(){
     pv.hidden=false;
   }
   document.body.setAttribute("data-t",th);skySet(th,code,cov);
-  SND.key=code+"|"+(wnd>25?1:0);sStart(code,wnd);
+  var du=i===0?(S.dust0||0):0;SND.key=code+"|"+(wnd>25?1:0)+"|"+du;sStart(code,wnd,du);
 }
 $("pv").onclick=function(){S.day=0;drawG();previewDay()};
 $("tabs").onclick=function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-k");if(k){S.tab=k;drawG()}};
@@ -566,7 +570,7 @@ function applyLang(){
   for(i=0;i<n.length;i++)n[i].textContent=t(n[i].getAttribute("data-i"));
   $("q").placeholder=t("ph");
   $("unit").textContent=t("unit")+": "+L("°"+S.unit);
-  $("snd").textContent=t("snd")+": "+t(SND.on?"onv":"offv");
+  $("snd").setAttribute("aria-checked",SND.on?"true":"false");
   $("mdl").textContent=t("model")+": "+(S.model==="ecmwf_ifs025"?"ECMWF":"Auto");
   $("langs").innerHTML="";
   LANGS.forEach(function(x){
@@ -688,26 +692,21 @@ var SND={on:load("snd")!==false,ctx:null,nodes:[],key:"",last:null};
 function nb(){var c=SND.ctx,b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 function sStop(){SND.nodes.forEach(function(n){try{if(typeof n==="number")clearInterval(n);else if(n.stop)n.stop();else n.disconnect()}catch(e){}});SND.nodes=[]}
 function thunder(){var c=SND.ctx;if(!c)return;var s=c.createBufferSource();s.buffer=nb();var f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=150;var v=c.createGain();v.gain.setValueAtTime(.8,c.currentTime);v.gain.exponentialRampToValueAtTime(.001,c.currentTime+2.5);s.connect(f);f.connect(v);v.connect(c.destination);s.start();s.stop(c.currentTime+3)}
-function sStart(code,wind){
-  sStop();SND.last=[code,wind];if(!SND.on)return;
+function hail(){var c=SND.ctx;if(!c||Math.random()<.35)return;SND.hb=SND.hb||nb();var s=c.createBufferSource();s.buffer=SND.hb;var f=c.createBiquadFilter();f.type="highpass";f.frequency.value=2500+Math.random()*2500;var v=c.createGain();v.gain.setValueAtTime(.35,c.currentTime);v.gain.exponentialRampToValueAtTime(.001,c.currentTime+.06);s.connect(f);f.connect(v);v.connect(c.destination);s.start(0,Math.random());s.stop(c.currentTime+.08)}
+function sStart(code,wind,dust){
+  sStop();SND.last=[code,wind,dust];if(!SND.on)return;
   try{SND.ctx=SND.ctx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   var c=SND.ctx;
   if(c.state==="suspended"){c.resume();document.addEventListener("pointerdown",function r(){c.resume();document.removeEventListener("pointerdown",r)})}
   function noise(type,freq,q,vol){var s=c.createBufferSource();s.buffer=nb();s.loop=true;var f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;var v=c.createGain();v.gain.value=vol;s.connect(f);f.connect(v);v.connect(c.destination);s.start();SND.nodes.push(s,v);return f}
-  if((code>=51&&code<=67)||(code>=80&&code<=82))noise("bandpass",1500,.5,code>=63?.25:.12);
-  if((code>=71&&code<=77)||code===85||code===86)noise("lowpass",400,1,.08);
-  if(wind>25){var f=noise("bandpass",500,2,.2),l=c.createOscillator(),lg=c.createGain();l.frequency.value=.3;lg.gain.value=300;l.connect(lg);lg.connect(f.frequency);l.start();SND.nodes.push(l)}
+  if((code>=51&&code<=67)||(code>=80&&code<=82)||code>=95)noise("bandpass",1500,.5,code>=63?.25:.12);
+  if((code>=71&&code<=77)||code===85||code===86)noise("lowpass",500,1,.16);
+  if(wind>25||dust){var f=noise("bandpass",dust&&wind<=25?800:500,2,dust&&wind<=25?.14:.2),l=c.createOscillator(),lg=c.createGain();l.frequency.value=.3;lg.gain.value=300;l.connect(lg);lg.connect(f.frequency);l.start();SND.nodes.push(l)}
   if(code>=95){thunder();SND.nodes.push(setInterval(thunder,5000+Math.random()*7000))}
+  if(code===96||code===99)SND.nodes.push(setInterval(hail,70));
 }
-$("tst").onclick=function(){
-  menu(false);
-  var prev=SND.last,was=SND.on;
-  SND.on=true;sStart(65,30);thunder();
-  setTimeout(thunder,2500);
-  setTimeout(function(){sStop();SND.on=was;SND.last=prev;if(was&&prev)sStart(prev[0],prev[1])},7000);
-};
-$("snd").onclick=function(){SND.on=!SND.on;save("snd",SND.on);if(SND.on&&SND.last)sStart(SND.last[0],SND.last[1]);else sStop();applyLang()};
-document.addEventListener("visibilitychange",function(){if(document.hidden)sStop();else if(SND.on&&SND.last)sStart(SND.last[0],SND.last[1])});
+$("snd").onclick=function(){SND.on=!SND.on;save("snd",SND.on);if(SND.on&&SND.last)sStart(SND.last[0],SND.last[1],SND.last[2]);else sStop();applyLang()};
+document.addEventListener("visibilitychange",function(){if(document.hidden)sStop();else if(SND.on&&SND.last)sStart(SND.last[0],SND.last[1],SND.last[2])});
 function addHome(){
   menu(false);
   if(dp){$("ibb").onclick();return}
