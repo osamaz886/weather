@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>کەشوهەوا</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4e89">
+<link rel="manifest" href="widget-manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg1:#1c63c4;--bg2:#79c0f2}
+body[data-t=night]{--bg1:#050b1f;--bg2:#1b2a5c}
+body[data-t=rain]{--bg1:#232e3b;--bg2:#5a6e82}
+body[data-t=cloud]{--bg1:#475b72;--bg2:#93a6b9}
+body[data-t=snow]{--bg1:#5d7a96;--bg2:#d4e2ef}
+body[data-t=storm]{--bg1:#14121f;--bg2:#3d3760}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Roboto,Arial,sans-serif;color:#fff;min-height:100vh;
+background:#2f6aa8;background:linear-gradient(170deg,var(--bg1),var(--bg2)) fixed;transition:background .6s;
+text-shadow:0 1px 10px rgba(0,0,0,.45)}
+body.photo{background:var(--bgimg) center/cover no-repeat fixed}
+body.photo:before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.28);z-index:-1}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+svg.p,svg.r{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#out{width:100%;max-width:440px;text-align:center}
+#nm{display:flex;align-items:center;justify-content:center;gap:6px;font-size:1.5rem;font-weight:700}
+#dt{font-size:1.05rem;opacity:.95}
+#tp{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 10px;direction:ltr}
+#tmp{font-size:6rem;font-weight:300;line-height:1}
+#ic{line-height:0}#ic svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.ln{font-size:1.05rem;opacity:.95;line-height:1.7}
+#fc{display:flex;justify-content:center;gap:2px;margin-top:22px;width:100%;max-width:420px}
+#fc>div{flex:1;min-width:0}
+#fc i{display:block;line-height:0}#fc svg{display:block;margin:0 auto}
+#fc b{display:block;font-size:.72rem;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fc small{display:block;font-size:.68rem;opacity:.9;margin-top:2px;white-space:nowrap}
+#rf{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:none;border:0;color:#fff;font:inherit;font-size:.95rem;opacity:.9;cursor:pointer;text-shadow:inherit;padding:6px 10px}
+#rf.busy svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tb{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;gap:6px;z-index:2}
+html[dir=ltr] .tb{left:auto;right:10px}
+.tb button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:1rem;cursor:pointer;opacity:.7}
+.tb button[hidden]{display:none}
+#msg{font-size:1.1rem;padding:40px 0}
+</style>
+</head>
+<body data-t="day">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gS" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient>
+<linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3eaf3"/><stop offset="1" stop-color="#e3eaf3"/></linearGradient>
+<path id="cp" d="M20 48h28a11 11 0 0 0 1.5-21.9A15 15 0 0 0 20.5 30 9.5 9.5 0 0 0 20 48z"/>
+<g id="sc"><circle cx="32" cy="32" r="13" fill="#ffc933"/></g>
+<g id="sn"><g stroke="#ffc933" stroke-width="4" stroke-linecap="round"><path d="M32 5v7M32 52v7M5 32h7M52 32h7M13 13l5 5M46 46l5 5M13 51l5-5M46 18l5-5"/></g><circle cx="32" cy="32" r="13" fill="#ffc933"/></g>
+<g id="mn"><path d="M40 8a24 24 0 1 0 16 38A19 19 0 0 1 40 8z" fill="#fff3c4"/><circle cx="50" cy="14" r="1.8" fill="#fff"/><circle cx="55" cy="28" r="1.3" fill="#fff"/></g>
+<g id="w-sun"><use href="#sn"/></g>
+<g id="w-moon"><use href="#mn"/></g>
+<g id="w-pcd"><use href="#sc" transform="translate(12 -12) scale(.62)"/><use href="#cp" fill="#fff" transform="translate(-3 8) scale(1.08)"/></g>
+<g id="w-pcn"><use href="#mn" transform="translate(6 -8) scale(.7)"/><use href="#cp" fill="#fff" transform="translate(-3 8) scale(1.08)"/></g>
+<g id="w-cld"><use href="#cp" fill="#dbe4ef" transform="translate(12 -8) scale(.8)"/><use href="#cp" fill="#fff" transform="translate(-3 6) scale(1.08)"/></g>
+<g id="w-fog"><use href="#cp" fill="#fff" transform="translate(0 -6)"/><path d="M14 48h36M18 55h30" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/></g>
+<g id="w-dri"><use href="#cp" fill="#e3eaf3" transform="translate(0 -6)"/><path d="M24 47l-2 5M34 47l-2 5M44 47l-2 5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>
+<g id="w-rain"><use href="#cp" fill="#e3eaf3" transform="translate(0 -6)"/><path d="M25 46l-4 9M36 46l-4 9M47 46l-4 9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>
+<g id="w-hvy"><use href="#cp" fill="#d3dce8" transform="translate(0 -6)"/><path d="M22 45l-4 11M31 45l-4 11M40 45l-4 11M49 45l-4 11" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/></g>
+<g id="w-snow"><use href="#cp" fill="#e3eaf3" transform="translate(0 -6)"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M22 46v7M18.5 48l7 3M25.5 48l-7 3"/><path d="M34 51v7M30.5 53l7 3M37.5 53l-7 3"/><path d="M46 46v7M42.5 48l7 3M49.5 48l-7 3"/></g></g>
+<g id="w-str"><use href="#cp" fill="#cfd8e5" transform="translate(0 -8)"/><path d="M35 36l-9 13h7l-4 11 12-15h-7l5-9z" fill="#ffc933"/></g>
+</defs></svg>
+<div class="tb"><button id="bgb" aria-label="Background">🖼</button><button id="bgx" aria-label="Reset" hidden>✕</button></div>
+<input id="bgf" type="file" accept="image/*" hidden>
+<main>
+  <div id="msg">...</div>
+  <div id="out" hidden>
+    <div id="nm"><svg class="p" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span id="city"></span></div>
+    <div id="dt"></div>
+    <div id="tp"><span id="tmp"></span><span id="ic"></span></div>
+    <div class="ln" id="uvl"></div>
+    <div class="ln" id="hml"></div>
+    <div id="fc"></div>
+    <button id="rf" type="button"><svg class="r" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/></svg><span id="upd"></span></button>
+  </div>
+</main>
+<script>
+var $=function(id){return document.getElementById(id)};
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var LG=["bad","ckb","ar","en"],lang=load("lang")||"bad",li=Math.max(0,LG.indexOf(lang));
+var unit=load("unit")||"C",model=load("model")||"ecmwf_ifs025";
+document.documentElement.lang=["ku","ckb","ar","en"][li];document.documentElement.dir=li===3?"ltr":"rtl";
+var DAYSL=[["یەکشەمب","دووشەمب","سێشەمب","چارشەمب","پێنجشەمب","ئەینی","شەمبی"],["یەکشەممە","دووشەممە","سێشەممە","چوارشەممە","پێنجشەممە","هەینی","شەممە"],["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]];
+var MONL=[["کانونا دووی","شوبات","ئازار","نیسان","ئایار","حوزەیران","تەمموز","ئاب","ئەیلول","تشرینا ئێکێ","تشرینا دووی","کانونا ئێکێ"],["کانوونی دووەم","شوبات","ئازار","نیسان","ئایار","حوزەیران","تەمموز","ئاب","ئەیلوول","تشرینی یەکەم","تشرینی دووەم","کانوونی یەکەم"],["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"],["January","February","March","April","May","June","July","August","September","October","November","December"]];
+var W={
+uv:["تیشکا UV","تیشکی UV","مؤشر UV","UV index"],
+uvk:[["نزم","ناڤنجی","بلند","گەلەک بلند","زێدە بلند"],["نزم","مامناوەند","بەرز","زۆر بەرز","زۆر زۆر بەرز"],["منخفض","متوسط","مرتفع","مرتفع جدًا","شديد"],["Low","Moderate","High","Very high","Extreme"]],
+hum:["تەڕی","شێ","الرطوبة","Humidity"],
+me:["جهێ من","شوێنی من","موقعي","My location"],
+fail:["نەهاتە ئینان. ئینتەرنێتا خۆ بپشکنە.","نەتوانرا کەشوهەوا بهێنرێت. ئینتەرنێتەکەت بپشکنە.","تعذّر جلب الطقس. تحقق من الإنترنت.","Couldn't load the weather. Check your internet."],
+AP:[["پ.ن","د.ن"],["پ.ن","د.ن"],["ص","م"],["AM","PM"]]
+};
+function ar(n){n=String(n);return li===3?n:n.replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
+function L(s){return"\u2066"+s+"\u2069"}
+var R=Math.round;
+function T(c){return unit==="F"?c*9/5+32:c}
+function deg(c){return ar(R(T(c)))+"°"}
+function h12(s){var h=+s.slice(0,2),m=s.slice(3,5),p=h>=12?1:0;h=h%12||12;return L(ar(h)+":"+ar(m)+" "+W.AP[li][p])}
+function WI(id,px){return'<svg class="wi" viewBox="0 0 64 64" width="'+px+'" height="'+px+'" aria-hidden="true"><use href="#w-'+id+'"/></svg>'}
+function wmo(c,day){
+  if(c===0)return day?"sun":"moon";
+  if(c===1||c===2)return day?"pcd":"pcn";
+  if(c===3)return"cld";
+  if(c===45||c===48)return"fog";
+  if(c>=51&&c<=57)return"dri";
+  if(c===65||c===67||c===81||c===82)return"hvy";
+  if(c>=61&&c<=67||c===80)return"rain";
+  if(c>=71&&c<=77||c===85||c===86)return"snow";
+  if(c>=95)return"str";
+  return"cld";
+}
+function dayIcon(code,p,sum){
+  var wet=(code>=51&&code<=67)||(code>=80&&code<=82);
+  if(wet&&p<35&&sum<1)code=3;
+  if(code>=95&&p<30)code=3;
+  return wmo(code,true);
+}
+function theme(c,day){
+  if(c>=95)return"storm";
+  if(c>=71&&c<=77||c===85||c===86)return"snow";
+  if(c>=51&&c<=82)return"rain";
+  if(!day)return"night";
+  if(c===3||c===45||c===48)return"cloud";
+  return"day";
+}
+function J(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function get(la,lo){
+  var B="https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&timezone=auto&forecast_days=7"+
+  "&current=temperature_2m,relative_humidity_2m,weather_code,is_day&hourly=uv_index,precipitation_probability"+
+  "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max";
+  var ecm=model==="ecmwf_ifs025";
+  var p1=J(ecm?B+"&models=ecmwf_ifs025":B).catch(function(){return J(B)});
+  var p2=ecm?J(B).catch(function(){return null}):Promise.resolve(null);
+  return Promise.all([p1,p2]).then(function(a){
+    var d=a[0],x=a[1];
+    if(x)["hourly","daily"].forEach(function(g){
+      if(!x[g]||!d[g])return;
+      for(var k in x[g]){if(k==="time")continue;var cu=d[g][k];if(!cu||cu.every(function(v){return v==null}))d[g][k]=x[g][k]}
+    });
+    return d;
+  });
+}
+function render(d,name,tm){
+  var c=d.current,dl=d.daily,h=d.hourly,day=c.is_day===1,i;
+  document.body.setAttribute("data-t",theme(c.weather_code,day));
+  $("city").textContent=name==="__me"?W.me[li]:name;
+  var dt=new Date(c.time.slice(0,10)+"T12:00:00");
+  $("dt").textContent=DAYSL[li][dt.getDay()]+(li===3?", ":"، ")+ar(dt.getDate())+" "+MONL[li][dt.getMonth()];
+  $("tmp").textContent=deg(c.temperature_2m);
+  $("ic").innerHTML=WI(wmo(c.weather_code,day),84);
+  var uv=null,key=c.time.slice(0,13)+":00";
+  for(i=0;i<h.time.length;i++)if(h.time[i]===key){uv=h.uv_index?h.uv_index[i]:null;break}
+  if(uv==null&&dl.uv_index_max)uv=day?dl.uv_index_max[0]:0;
+  $("uvl").textContent=W.uv[li]+" : "+(uv==null?"—":W.uvk[li][uv<3?0:uv<6?1:uv<8?2:uv<11?3:4]);
+  $("hml").textContent=W.hum[li]+" : "+L(ar(R(c.relative_humidity_2m))+"%");
+  var X="";
+  for(i=1;i<=5&&i<dl.time.length;i++){
+    var q=new Date(dl.time[i]+"T12:00:00"),dp=(dl.precipitation_probability_max&&dl.precipitation_probability_max[i])||0,ds=dl.precipitation_sum[i]||0;
+    X+="<div><i>"+WI(dayIcon(dl.weather_code[i],dp,ds),46)+"</i><b>"+(li===3?DAYSL[3][q.getDay()].slice(0,3):DAYSL[li][q.getDay()])+"</b><small>"+L(ar(R(T(dl.temperature_2m_max[i])))+"° / "+ar(R(T(dl.temperature_2m_min[i])))+"°")+"</small></div>";
+  }
+  $("fc").innerHTML=X;
+  $("upd").textContent=h12(tm);
+  $("msg").hidden=true;$("out").hidden=false;
+}
+var cur=null;
+function go(p,quiet){
+  cur=p;$("rf").classList.add("busy");
+  get(p.lat,p.lon).then(function(d){
+    var n=new Date(),tm=("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2);
+    save("wcache2",{p:p,d:d,tm:tm});render(d,p.name,tm);
+  }).catch(function(){
+    var c=load("wcache2");
+    if(c&&c.d)render(c.d,c.p.name,c.tm);
+    else if(!quiet){$("msg").textContent=W.fail[li];$("msg").hidden=false}
+  }).then(function(){$("rf").classList.remove("busy")});
+}
+function start(){
+  var p=load("place"),c=load("wcache2");
+  if(c&&c.d)render(c.d,c.p.name,c.tm);
+  if(p&&p.lat!=null){go(p,true);return}
+  var fb={lat:36.8667,lon:42.9889,name:"Duhok"};
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(g){var q={lat:g.coords.latitude,lon:g.coords.longitude,name:"__me"};save("place",q);go(q)},function(){go(fb)},{timeout:12000,maximumAge:300000});
+  else go(fb);
+}
+$("rf").onclick=start;
+document.addEventListener("visibilitychange",function(){if(!document.hidden)start()});
+setInterval(function(){if(!document.hidden)start()},600000);
+function applyBg(){var b=load("wbg");document.body.classList.toggle("photo",!!b);if(b)document.body.style.setProperty("--bgimg","url("+b+")");else document.body.style.removeProperty("--bgimg");$("bgx").hidden=!b}
+$("bgb").onclick=function(){$("bgf").click()};
+$("bgf").onchange=function(){
+  var f=this.files[0];if(!f)return;
+  var im=new Image();
+  im.onload=function(){var s=Math.min(1,1200/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);save("wbg",cv.toDataURL("image/jpeg",.78));applyBg()};
+  im.src=URL.createObjectURL(f);
+};
+$("bgx").onclick=function(){try{localStorage.removeItem("wbg")}catch(e){}applyBg()};
+applyBg();start();
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+</body>
+</html>
